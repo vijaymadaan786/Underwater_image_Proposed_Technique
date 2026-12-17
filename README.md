@@ -1,224 +1,186 @@
-# Underwater Image Enhancement: Proposed Technique
+# Underwater Image Enhancement Using DCP, Mean Curvature Filtering and Guided Filtering
 
-MATLAB implementation and demonstration of an underwater image enhancement pipeline combining dark-channel-prior (DCP) dehazing, base/detail decomposition, mean-curvature filtering (MCF), layer recombination, and guided filtering.
+This repository contains MATLAB code for the proposed underwater image enhancement technique. The pipeline applies **dark channel prior (DCP) dehazing**, **base/detail decomposition**, **mean curvature filtering (MCF)** on the base layer, **base/detail recombination**, and **guided filtering**. The information below explains how to run the five Milk-subset images, reproduce the supplied implementation, and organize supporting experimental evidence.
 
 **Repository:** https://github.com/vijaymadaan786/Underwater_image_Proposed_Technique
 
-## 1. Scope and reproducibility status
+## 1. Dataset: Milk subset
 
-This README documents how to execute the **single-image demonstration provided in the manuscript code**, using the supplied parameter settings. It also identifies what must be released to reproduce the complete evaluation requested by reviewers. **The single-image demonstration must not be confused with reproduction of all published benchmark, comparison, ablation, or statistical results.** Those results require additional run scripts, input/reference manifests, configurations, and archived outputs.
+The five input images selected from `TURBID_Dataset/Milk/` are:
 
-## 2. Requirements
+1. `a10.jpg`
+2. `a12.jpg`
+3. `a14.jpg`
+4. `a16.jpg`
+5. `a18.jpg`
 
-- MATLAB with Image Processing Toolbox (for `imread`, `im2double`, `imshow`, `imwrite`, and `imguidedfilter`).
-- The repository files, including the DCP helper functions and metric-calculation script.
-- The exact input/reference image pair. The supplied demo refers to `TURBID_Dataset/Milk/a10.jpg` and `TURBID_Dataset/Milk/ref.jpg`.
+They should be stored in the path `TURBID_Dataset/Milk/` under the repository root. The original single-image demonstration reads `TURBID_Dataset/Milk/ref.jpg` as its reference. **Before computing reference-based metrics**, the user must verify from the dataset documentation whether that reference is valid for each of the five inputs. The existence of `ref.jpg` alone does not establish correct reference pairing.
 
-**Environment still to be stated by authors:** MATLAB release, OS, Image Processing Toolbox release, and any other required dependencies. The demo has not been executed or validated here.
+| Image ID | Input file | Reference used for metrics |
+| --- | --- | --- |
+| a10 | `TURBID_Dataset/Milk/a10.jpg` | Verify correct reference; original demo uses `Milk/ref.jpg` |
+| a12 | `TURBID_Dataset/Milk/a12.jpg` | Verify correct reference |
+| a14 | `TURBID_Dataset/Milk/a14.jpg` | Verify correct reference |
+| a16 | `TURBID_Dataset/Milk/a16.jpg` | Verify correct reference |
+| a18 | `TURBID_Dataset/Milk/a18.jpg` | Verify correct reference |
 
-## 3. Files and expected arrangement
+For fully reproducible evaluation, add `dataset_manifest.csv` to the repository with dataset source/URL, dataset version, image ID, exact input path, verified reference path (or `none`), dimensions, preprocessing, and file checksums. If all five inputs genuinely share the same ground-truth `ref.jpg`, document that fact and its authoritative source explicitly.
 
-The GitHub repository lists `dehaze_clahe_with_metrics_fixed.m`, `dehaze_fast.m`, `mean_curvature_filter.m`, `main_calculate_metrics.m`, `Dark-Channel-Haze-Removal-master/`, and `TURBID_Dataset/`. Confirm which copy of `dehaze_fast.m` was used in the paper, since similarly named files appear in the repository.
+## 2. Requirements and repository files
 
-Expected layout for the supplied example:
+- MATLAB with **Image Processing Toolbox** for `imguidedfilter` and image I/O.
+- `dehaze_fast.m` and any DCP helper functions required by it.
+- `mean_curvature_filter.m` (or the equivalent local function from the original script).
+- `main_calculate_metrics.m` and any functions it calls, if metrics are calculated.
+- `Dark-Channel-Haze-Removal-master/` and `TURBID_Dataset/Milk/` folders.
+
+Repository files listed on GitHub include `dehaze_clahe_with_metrics_fixed.m`, `dehaze_fast.m`, `mean_curvature_filter.m`, `main_calculate_metrics.m`, and the two folders above. **Specify the MATLAB release, toolbox version, OS, and exact function implementations used for the submitted paper** in the final experimental archive; those facts are not established by the provided code.
+
+Suggested folder layout when adding the five-image runner supplied with this README:
 
 ```text
 Underwater_image_Proposed_Technique/
-├── README.md
-├── dehaze_clahe_with_metrics_fixed.m
-├── dehaze_fast.m
-├── mean_curvature_filter.m
-├── main_calculate_metrics.m
-├── Dark-Channel-Haze-Removal-master/
-│   └── [DCP helper functions]
-└── TURBID_Dataset/
-    └── Milk/
-        ├── a10.jpg
-        └── ref.jpg
+  README.md
+  dehaze_clahe_with_metrics_fixed.m
+  dehaze_fast.m
+  mean_curvature_filter.m
+  main_calculate_metrics.m
+  run_milk_five_images.m                  # Added five-image driver
+  Dark-Channel-Haze-Removal-master/
+  TURBID_Dataset/
+    Milk/
+      a10.jpg
+      a12.jpg
+      a14.jpg
+      a16.jpg
+      a18.jpg
+      ref.jpg                          # Only if supplied and verified
+  results/
+    milk_five_images/                  # Automatically created by driver
 ```
 
-**Important:** This is the layout the supplied demonstration expects, not a verified manifest of every dataset file. If `ref.jpg` is not the correct **paired ground-truth reference for `a10.jpg`**, replace it with the correct reference and document the mapping before calculating full-reference metrics. Never treat an unrelated image as a reference.
+## 3. How to run the five Milk images in MATLAB
 
-## 4. Running the provided single-image demonstration
+**Step 1. Download the code.** Open the GitHub repository and select **Code > Download ZIP**, then extract the archive. Alternatively, clone the repository using Git.
 
-1. Download the repository as a ZIP from GitHub and extract it, or clone it using `git clone https://github.com/vijaymadaan786/Underwater_image_Proposed_Technique.git`.
-2. Open MATLAB and set **Current Folder** to the extracted repository root.
-3. Confirm that the following files are accessible: `TURBID_Dataset/Milk/a10.jpg`, `TURBID_Dataset/Milk/ref.jpg`, `dehaze_fast.m`, `mean_curvature_filter.m`, and `main_calculate_metrics.m`.
-4. Open `dehaze_clahe_with_metrics_fixed.m` and compare its contents with the provided processing workflow. If it differs, save the supplied demonstration as `run_single_image.m` at the repository root. Do not silently assume that the existing file runs the same algorithm.
-5. Execute the verified demonstration script from MATLAB. The key operations and fixed parameters are:
+**Step 2. Open MATLAB.** Set the MATLAB **Current Folder** to the extracted repository root.
+
+**Step 3. Check the inputs.** Confirm that `a10.jpg`, `a12.jpg`, `a14.jpg`, `a16.jpg`, and `a18.jpg` are all inside `TURBID_Dataset/Milk/`. Keep the directory and filenames unchanged.
+
+**Step 4. Check dependencies.** Confirm that `dehaze_fast`, `mean_curvature_filter`, and `imguidedfilter` can be found. In the MATLAB Command Window, you can use:
 
 ```matlab
-close all; clc; clear;
-addpath('Dark-Channel-Haze-Removal-master');
-hazy_img = im2double(imread(fullfile('TURBID_Dataset','Milk','a10.jpg')));
-
-% DCP
- dehazed_img = dehaze_fast(hazy_img, 0.95, 15);
-
-% Base/detail decomposition
- detail_layer = hazy_img - dehazed_img;
- base_layer = dehazed_img;
-
-% MCF (requires mean_curvature_filter.m on the MATLAB path)
- enhanced_baselayer = mean_curvature_filter(base_layer, 3, 0.03);
- imwrite(enhanced_baselayer, 'BaseLayer_MCF.png');
-
-% Recombine and refine
- f = enhanced_baselayer + detail_layer;
- f_final = imguidedfilter(f, f, ...
-     'NeighborhoodSize', [6 6], ...
-     'DegreeOfSmoothing', 0.02^2);
- figure; imshow(f_final);
-
-% Only use this if ref.jpg is the verified matched reference
- ref = im2double(imread(fullfile('TURBID_Dataset','Milk','ref.jpg')));
- metricsr = main_calculate_metrics(ref, f_final);
- disp(metricsr);
+which dehaze_fast -all
+which mean_curvature_filter -all
+which imguidedfilter -all
 ```
 
-If `mean_curvature_filter` exists as a local function at the bottom of your original script, either retain it there or use the stand-alone repository file, not two conflicting implementations. If MATLAB reports function resolution problems, inspect `which dehaze_fast -all` and `which mean_curvature_filter -all`, then select the correct implementation via path ordering. Do not rename a different implementation as if it were equivalent.
+If multiple `dehaze_fast` implementations exist, select the version used in the published experiments; changing the path can change the actual method run.
 
-The supplied script displays the enhanced image and saves `BaseLayer_MCF.png`. **It does not automatically save the final enhanced image or a metrics table.** To archive the final output, add (after `f_final` is computed):
+**Step 5. Execute all five inputs.** Place `run_milk_five_images.m` (provided separately with this README) in the repository root, then execute:
 
 ```matlab
-imwrite(min(max(f_final,0),1), 'a10_enhanced.png');
+run_milk_five_images
 ```
 
-This added save command clamps values to the display range and is not part of the original reported procedure. Report whether clamping was used when computing metrics. For fair reproduction, preserve the original processing data and specify any clipping precisely.
+The driver loops over `a10`, `a12`, `a14`, `a16`, and `a18` **in that order**. It applies the same pipeline and fixed parameter settings to each image. There is no need to edit the input filename and rerun the main script individually.
 
-## 5. Processing pipeline
+**Step 6. Inspect outputs.** The driver saves the following for each input under `results/milk_five_images/`:
 
-1. Read RGB underwater image and convert to floating-point intensity using `im2double`.
-2. Apply DCP-based dehazing: `dehaze_fast(image, 0.95, 15)`.
-3. Define base layer as the DCP output and detail layer as `input - DCP output`.
-4. Apply iterative mean-curvature filtering to the base layer.
-5. Fuse the filtered base with the residual detail by addition.
-6. Apply self-guided filtering to the fused result.
-7. Display the enhanced image; evaluate against an **appropriately paired** reference where available.
+- `a10_enhanced.png`, `a12_enhanced.png`, `a14_enhanced.png`, `a16_enhanced.png`, `a18_enhanced.png` for visual inspection.
+- One `*_BaseLayer_MCF.png` file per input.
+- One `*_raw.mat` file per input preserving unquantized `f_final` values for subsequent metric calculations.
 
-## 6. Parameter configuration (supplied demo only)
+The five-image driver is **new supporting code based on the supplied single-image workflow**, not a statement that this batch driver existed in the original GitHub release or was used to generate any previously reported table.
 
-| Stage | Parameter | Value in supplied script |
-| --- | --- | --- |
-| DCP | First `dehaze_fast` argument after image | `0.95` |
-| DCP | Second `dehaze_fast` argument after image | `15` |
-| Base/detail | Detail definition | `input - DCP_output` |
-| MCF | Iterations (`iters`) | `3` |
-| MCF | Time step (`dt`) | `0.03` |
-| MCF | Denominator stabilizer (`epsv`) | `1e-6` |
-| Fusion | Combination | Filtered base + detail |
-| Guided filter | Neighborhood | `[6 6]` |
-| Guided filter | Smoothing | `0.02^2` = `0.0004` |
-| Evaluation | Demo input | `TURBID_Dataset/Milk/a10.jpg` |
-| Evaluation | Demo reference path | `TURBID_Dataset/Milk/ref.jpg` (pairing needs verification) |
-
-The finite-difference MCF implementation uses `circshift` for spatial derivatives, which implies wraparound treatment at image boundaries. Confirm and document the actual implementation version used for published results.
-
-## 7. Dataset and reference-image identification
-
-For **every** benchmark sample included in the publication, provide a machine-readable manifest, e.g., `experiments/dataset_manifest.csv`, with at least:
-
-- Dataset name, source and citation/URL, dataset version, license/redistribution conditions.
-- Sample ID and exact *repository-relative* input path.
-- Exact paired reference path, or `none` if no ground-truth exists.
-- Experiment subset (main, supplementary, ablation, etc.).
-- File hashes (preferably SHA-256) for integrity checks.
-- Image dimensions and, if relevant, cropping/resizing and color-channel preprocessing.
-
-**Required before claiming full reproduction:** publish and validate the manifest identifying each image used in each manuscript figure and table. Do not create reference pairs based only on similar filenames.
-
-## 8. Metric evaluation
-
-The repository lists `main_calculate_metrics.m`, and the supplied example calls:
+**Step 7. Calculate metrics with verified references.** By default, the driver sets `calculateMetrics = false`, since the five input/reference mappings have not been independently established. Once verified, set it to `true` and set `referencePath` appropriately. As written, that enables the **same** `Milk/ref.jpg` reference for all five files; use a per-image reference manifest and modify its lookup if references differ. Only then rerun and inspect each `*_metrics.mat` output. The metric function is invoked as:
 
 ```matlab
 metricsr = main_calculate_metrics(ref, f_final);
 ```
 
-Before generating a benchmark table, document the **exact** quantities the function returns (metric names, output order/fields, reference-based versus no-reference), any constituent helper scripts, and whether metrics are computed on unclipped floating-point images, clipped images, or saved/reloaded outputs. Verify image dimensions and color spaces match. Do not claim a particular metric is implemented without checking the function.
+The exact metric names, output ordering, definitions, toolbox/helper dependencies, handling of color, and any clipping or numeric scaling must be documented from the **actual implementation** of `main_calculate_metrics.m`. For reported tables, provide per-image values and ensure the aggregation rule matches the manuscript.
 
-For each reported table, export image-level values (one row per image × method) as CSV, then provide the aggregation formula, precision, and any missing-value policy. Commit the corresponding scripts and outputs, rather than relying on screenshots or manually transcribed averages.
+## 4. Processing steps and selected parameters
 
-## 9. Benchmark comparisons: items still needed
+The following settings are taken directly from the supplied MATLAB demonstration and are applied unchanged across the five images in the provided batch driver:
 
-The provided single-image pipeline does **not** reproduce comparisons with other approaches. To make each manuscript comparison reproducible, release:
+| Stage | Process or parameter | Value |
+| --- | --- | --- |
+| Input | Loading and numeric conversion | `im2double(imread(...))` |
+| DCP dehazing | `dehaze_fast` parameter 1 | `0.95` |
+| DCP dehazing | `dehaze_fast` parameter 2 | `15` |
+| Base layer | Definition | DCP-dehazed image |
+| Detail layer | Definition | Input minus DCP-dehazed image |
+| MCF | Iterations | `3` |
+| MCF | Time step (`dt`) | `0.03` |
+| MCF | Stabilization (`epsv`) | `1e-6` |
+| Fusion | Combination | Enhanced base + residual detail |
+| Guided filter | Neighborhood size | `[6 6]` |
+| Guided filter | Degree of smoothing | `0.02^2` (`0.0004`) |
 
-1. `experiments/run_benchmark.m` that loops through named samples in the dataset manifest.
-2. The runnable code, exact version/commit, model weights (if applicable), and dependencies for every comparison method; include source acknowledgments and permissions.
-3. Per-method parameters, supported input-size policy, preprocessing and output normalization.
-4. `experiments/benchmark_config.csv` mapping experiment/table ID, algorithm, sample list, parameters, and code commit.
-5. Raw enhanced images and per-image metric records, accompanied by a table-to-results mapping.
+Execution order: **input image → DCP → base/detail decomposition → MCF of base → addition of enhanced base and detail → self-guided filtering → enhanced output**.
 
-**Status:** No validated execution instructions or numerical benchmark outputs are supplied in this README because they were not provided in the question. These must be uploaded before the reviewer request is considered fully addressed.
+The provided MCF implementation estimates derivatives using `circshift`, which wraps at image boundaries. The driver saves PNG copies with value clipping to `[0,1]` for inspection, but also saves the raw `f_final` arrays separately. The original demo's metric call uses `f_final` before PNG quantization. State explicitly which representation is measured in any manuscript table.
 
-## 10. Ablation experiments: items still needed
+## 5. Reproducing the benchmark comparisons
 
-Ablation configurations must match the actual experiments in the manuscript. Possible stage labels for documenting *performed* tests include DCP-only, DCP + MCF, DCP + residual-detail fusion, and full pipeline, **but these are examples, not claims that the authors ran them**. For each reported ablation, release:
+The Milk-subset driver reproduces the **proposed technique on the five named images**. It does not automatically run third-party baseline methods or reconstruct comparative manuscript tables. To reproduce every reported benchmark, the release must include:
 
-- Exact stage changes and unchanged settings.
-- Sample list and paired references when required.
-- Driver scripts or switches to reproduce each variant.
-- Saved images, per-image metrics, and table/figure identifiers.
+1. All exact images used in the benchmark, including any non-Milk subsets, with a verified input/reference manifest.
+2. A list of every compared algorithm and its source code or accessible implementation/model checkpoint, version, and license.
+3. The actual parameter settings and preprocessing for **each method**, not only those of the proposed method.
+4. A benchmark execution script and a configuration file linking each method to the corresponding images and table.
+5. Saved enhanced results and per-image metrics for all methods, followed by summary values calculated using the same aggregation rules as the paper.
 
-Add `experiments/ablation_config.csv` and `experiments/run_ablation.m` only when configured to replicate the actual reported ablations.
+**Status:** Comparison-method names, their verified parameters, original result tables, and baseline outputs were not provided with the present request. They must be added from actual experiment records and cannot be reconstructed reliably from the five-image demo.
 
-## 11. Statistical analysis: items still needed
+## 6. Reproducing ablation studies
 
-If statistical tests are reported in the manuscript or response letter, release `experiments/statistics/` containing:
+Provide the exact ablation variants used in the manuscript alongside a driver that executes all variants with identical input images and consistent metric settings. For any ablation actually performed, document which stage was disabled or modified, the parameter values for remaining stages, and the matching output, metric table, and figure number.
 
-- Exact per-image numerical inputs from the comparison/ablation results.
-- Test name, one-/two-sided alternatives, significance threshold, multiple-comparison correction where applicable.
-- MATLAB (or other language) script that computes the statistics, p-values, and any effect sizes or confidence intervals actually reported.
-- Handling of paired observations, excluded observations, ties, and missing values.
-- An output file mapping each statistical statement/table to its reproducible test result.
+An ablation configuration file should contain at least: `experiment_id`, `variant`, `images`, `DCP parameters`, `MCF status/iterations/dt`, `detail-fusion status`, `guided-filter status/parameters`, `output_directory`, and `manuscript_table`.
 
-Do not infer that ANOVA, Wilcoxon, or post-hoc tests were performed from this demonstration code alone; document the tests actually used.
+**Status:** The supplied code shows only the *complete pipeline*. It does not specify the actual manuscript ablation variants or their experimental outputs. Do not label hypothetical configurations as completed ablations.
 
-## 12. Versioned outputs and correspondence to the paper
+## 7. Reproducing statistical analysis
 
-For every manuscript table and figure, archive a traceability record linking:
+For each statistical comparison reported in the manuscript or reviewer response, provide a statistical script plus the exact paired per-image metric records it analyzes. The documentation must identify:
 
-`manuscript table/figure ID -> experiment config -> input manifest -> source commit -> generated outputs -> per-image metrics -> summary/statistics`.
+- Exact test(s) performed, including hypotheses, significance level, and any multiple-testing correction.
+- The measurement being tested and which images and methods supply the observations.
+- How missing measurements or ties were handled, where relevant.
+- Recomputed test statistics, p-values, and any post-hoc results actually reported.
+- The corresponding manuscript table/figure and the script used to create the reported values.
 
-Suggested release structure (not claimed to exist yet):
+**Status:** No statistical analysis script, statistical input data, or verified test configuration was supplied here. The batch driver does not perform statistical testing. Do not claim the statistical results are reproducible until the underlying data and scripts are deposited.
+
+## 8. Linking manuscript tables to versioned outputs
+
+To make the published results auditable, publish a versioned release with folders such as:
 
 ```text
 experiments/
   dataset_manifest.csv
-  benchmark_config.csv
-  ablation_config.csv
+  benchmark_parameters.csv
+  ablation_parameters.csv
   run_benchmark.m
   run_ablation.m
-  statistics/
+  run_statistics.m
 results/
   release_v1/
-    run_metadata.txt
-    enhanced_images/
+    milk_five_images/
+    benchmark_outputs/
+    ablation_outputs/
     per_image_metrics.csv
-    summary_metrics.csv
     statistical_results.csv
-    table_figure_mapping.csv
+    manuscript_table_mapping.csv
+    run_environment.txt
 ```
 
-Record MATLAB/toolbox versions, OS, repository revision, processing-time measurement settings (if timing is reported), and SHA-256 hashes for input and output files. Attach a numbered GitHub release or tag and a dated archive (e.g., an archived repository snapshot) so the published results can be tied to an immutable revision.
+Each row in `manuscript_table_mapping.csv` should identify **manuscript table/figure → experiment → dataset/sample IDs → algorithm/configuration → source commit → output and metrics file(s)**. Identify the exact Git commit or release tag used to produce the outputs; record dependencies, program versions, and processing-time measurement conditions if runtimes are published. For files distributed outside GitHub, provide stable links plus checksums and access rights.
 
-## 13. Checklist before citing the release as a complete reproducibility package
+The directory layout above is a **recommended reporting structure**, not a declaration that those materials are presently in the repository.
 
-- [ ] Confirm the demo entry-point filename and resolve duplicate `dehaze_fast.m` implementations.
-- [ ] Verify that `Milk/a10.jpg` and `Milk/ref.jpg` are genuinely paired.
-- [ ] Verify MATLAB/toolbox versions and run the demo end to end.
-- [ ] Publish a manifest for all exact images in the reported experiments.
-- [ ] Verify and document all metrics and include all helper scripts.
-- [ ] Add benchmark drivers, baseline code/dependencies, and actual configurations.
-- [ ] Add exact ablation drivers, configurations, and outputs.
-- [ ] Add statistical scripts, input observations, methods, and outputs.
-- [ ] Archive per-image metrics, processed images, raw summaries, and table mapping.
-- [ ] Tag a release and make supporting data accessible under appropriate license terms.
 
-## 14. Citation and attribution
-
-Cite the associated manuscript (authors to insert the final verified bibliographic record), original dataset publication(s), and any external dehazing or comparison implementations used. Preserve license and attribution notices included in third-party components.
-
----
-
-**Transparency:** This README was prepared from the user-supplied MATLAB script and a review of the visible GitHub repository file listing. It is an execution guide and reproducibility checklist, **not evidence that the missing benchmark, ablation, statistical data, or complete experimental results have already been released**.
+Authors should also supply the verified manuscript citation, original dataset source and license, acknowledgments for third-party code, and the permanent release/tag used in the published analysis.
