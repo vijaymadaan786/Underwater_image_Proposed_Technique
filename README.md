@@ -1,186 +1,416 @@
-# Underwater Image Enhancement Using DCP, Mean Curvature Filtering and Guided Filtering
+# Underwater Image Dehazing Using Fast Dark Channel Prior and Mean Curvature Filtering
 
-This repository contains MATLAB code for the proposed underwater image enhancement technique. The pipeline applies **dark channel prior (DCP) dehazing**, **base/detail decomposition**, **mean curvature filtering (MCF)** on the base layer, **base/detail recombination**, and **guided filtering**. The information below explains how to run the five Milk-subset images, reproduce the supplied implementation, and organize supporting experimental evidence.
+## 1. Overview
 
-**Repository:** https://github.com/vijaymadaan786/Underwater_image_Proposed_Technique
+This repository contains the MATLAB implementation of the proposed underwater image dehazing and enhancement technique. The proposed approach combines Fast Dark Channel Prior (DCP), base-detail layer decomposition, Mean Curvature Filtering (MCF), and Guided Filtering to improve underwater image visibility and preserve important image details.
+---
 
-## 1. Dataset: Milk subset
+## 2. Repository Structure
 
-The five input images selected from `TURBID_Dataset/Milk/` are:
+The repository contains the MATLAB implementation, supporting functions, and experimental input data.
 
-1. `a10.jpg`
-2. `a12.jpg`
-3. `a14.jpg`
-4. `a16.jpg`
-5. `a18.jpg`
+| File/Folder | Description |
+|---|---|
+| `Dehaze_with_fixed.m` | Main MATLAB implementation of the proposed underwater image dehazing technique. It performs DCP dehazing, base-detail decomposition, MCF-based base-layer enhancement, image fusion, and guided filtering. |
+| `main_calculate_metrics.m` | MATLAB script/function for calculating quantitative image quality assessment metrics between the reference image and the enhanced image. |
+| `Dark-Channel-Haze-Removal-master/` | Supporting implementation of the Fast Dark Channel Prior dehazing algorithm. |
+| `TURBID_Dataset/` | Contains the underwater input images and their corresponding reference images used for experimental evaluation. |
 
-They should be stored in the path `TURBID_Dataset/Milk/` under the repository root. The original single-image demonstration reads `TURBID_Dataset/Milk/ref.jpg` as its reference. **Before computing reference-based metrics**, the user must verify from the dataset documentation whether that reference is valid for each of the five inputs. The existence of `ref.jpg` alone does not establish correct reference pairing.
+---
 
-| Image ID | Input file | Reference used for metrics |
-| --- | --- | --- |
-| a10 | `TURBID_Dataset/Milk/a10.jpg` | Verify correct reference; original demo uses `Milk/ref.jpg` |
-| a12 | `TURBID_Dataset/Milk/a12.jpg` | Verify correct reference |
-| a14 | `TURBID_Dataset/Milk/a14.jpg` | Verify correct reference |
-| a16 | `TURBID_Dataset/Milk/a16.jpg` | Verify correct reference |
-| a18 | `TURBID_Dataset/Milk/a18.jpg` | Verify correct reference |
+## 3. Software Requirements
 
-For fully reproducible evaluation, add `dataset_manifest.csv` to the repository with dataset source/URL, dataset version, image ID, exact input path, verified reference path (or `none`), dimensions, preprocessing, and file checksums. If all five inputs genuinely share the same ground-truth `ref.jpg`, document that fact and its authoritative source explicitly.
+The implementation requires:
 
-## 2. Requirements and repository files
+- MATLAB.
+- Image Processing Toolbox.
+---
 
-- MATLAB with **Image Processing Toolbox** for `imguidedfilter` and image I/O.
-- `dehaze_fast.m` and any DCP helper functions required by it.
-- `mean_curvature_filter.m` (or the equivalent local function from the original script).
-- `main_calculate_metrics.m` and any functions it calls, if metrics are calculated.
-- `Dark-Channel-Haze-Removal-master/` and `TURBID_Dataset/Milk/` folders.
+## 4. Dataset Description
 
-Repository files listed on GitHub include `dehaze_clahe_with_metrics_fixed.m`, `dehaze_fast.m`, `mean_curvature_filter.m`, `main_calculate_metrics.m`, and the two folders above. **Specify the MATLAB release, toolbox version, OS, and exact function implementations used for the submitted paper** in the final experimental archive; those facts are not established by the provided code.
+The experiments are conducted using the TURBID underwater image dataset.
 
-Suggested folder layout when adding the five-image runner supplied with this README:
+The repository uses the Milk category of the TURBID dataset for the reported experimental evaluation.
+
+The five input images considered in the experiments are:
+
+| Experiment | Input Image | Reference Image |
+|---|---|---|
+| Dataset 1 | `a10.jpg` | Corresponding reference image |
+| Dataset 2 | `a12.jpg` | Corresponding reference image |
+| Dataset 3 | `a14.jpg` | Corresponding reference image |
+| Dataset 4 | `a16.jpg` | Corresponding reference image |
+| Dataset 5 | `a18.jpg` | Corresponding reference image |
+
+The input images are located in:
+
+`TURBID_Dataset/Milk/`
+
+The corresponding reference images should be placed in a separate reference directory or maintained using the actual naming convention provided with the dataset.
+
+**Dataset correspondence:** Each input image must be evaluated against its own corresponding reference image. The same reference image must not be used for all five inputs unless that is how the original dataset is defined.
+
+---
+
+## 5. Installation and Execution Procedure
+
+### Step 1: Download the Repository
+
+Clone or download the repository:
+
+```bash
+git clone https://github.com/vijaymadaan786/UnderwaterimageProposed_Technique.git
+```
+
+Extract the downloaded repository if ZIP format is used.
+
+### Step 2: Open MATLAB
+
+Open MATLAB and set the repository directory as the current working directory.
+
+Alternatively, navigate to the downloaded repository folder through MATLAB.
+
+### Step 3: Add the Supporting Directory
+
+Execute the following command:
+
+```matlab
+addpath("Dark-Channel-Haze-Removal-master\");
+```
+
+This adds the supporting Fast DCP implementation to the MATLAB search path.
+
+### Step 4: Execute the Main Program
+
+Open the following file:
+
+`Dehaze_with_fixed.m`
+
+Run the script to execute the proposed dehazing and enhancement procedure.
+
+The main script performs the complete processing sequence:
+
+1. Reads the input underwater image.
+2. Applies Fast DCP dehazing.
+3. Extracts the base and detail layers.
+4. Applies Mean Curvature Filtering to the base layer.
+5. Combines the enhanced base layer and detail layer.
+6. Applies Guided Filtering.
+7. Displays and saves the final enhanced image.
+
+### Step 5: Evaluate the Results
+
+Open and execute:
+
+`main_calculate_metrics.m`
+
+Provide the corresponding reference image and final enhanced image as inputs to calculate the quantitative evaluation metrics.
+
+---
+
+## 6. Running the Proposed Method on All Five Images
+
+The main demonstration script is initially configured to process image `a10.jpg`. To reproduce the experiments on all five images, the input filename must be changed accordingly.
+
+### 6.1 Changing the Input Image
+
+In `Dehaze_with_fixed.m`, locate the input image reading statement:
+
+```matlab
+hazy_img = im2double(imread( ...
+    "TURBID_Dataset/Milk/a10.jpg"));
+```
+
+Change only the image filename according to the required experiment.
+
+| Experiment | Image filename |
+|---|---|
+| Dataset 1 | `a10.jpg` |
+| Dataset 2 | `a12.jpg` |
+| Dataset 3 | `a14.jpg` |
+| Dataset 4 | `a16.jpg` |
+| Dataset 5 | `a18.jpg` |
+
+For example, to execute the method on Dataset 2, replace:
+
+```matlab
+hazy_img = im2double(imread( ...
+    "TURBID_Dataset/Milk/a10.jpg"));
+```
+
+with:
+
+```matlab
+hazy_img = im2double(imread( ...
+    "TURBID_Dataset/Milk/a12.jpg"));
+```
+
+Similarly, replace `a10.jpg` with `a14.jpg`, `a16.jpg`, or `a18.jpg` to execute the remaining experiments.
+
+**Note:** The processing parameters should remain unchanged when reproducing the original five-image experimental evaluation. This ensures that the same configuration is applied to every image.
+
+### 6.2 Recommended Output Naming
+
+To maintain correspondence between the input images and experimental results, save the enhanced images using their original image identifiers.
+
+For example:
+
+```matlab
+imwrite(f_final, ...
+    'Final_Enhanced_Results/a10_enhanced.png');
+```
+
+For the remaining images, use:
 
 ```text
-Underwater_image_Proposed_Technique/
-  README.md
-  dehaze_clahe_with_metrics_fixed.m
-  dehaze_fast.m
-  mean_curvature_filter.m
-  main_calculate_metrics.m
-  run_milk_five_images.m                  # Added five-image driver
-  Dark-Channel-Haze-Removal-master/
-  TURBID_Dataset/
-    Milk/
-      a10.jpg
-      a12.jpg
-      a14.jpg
-      a16.jpg
-      a18.jpg
-      ref.jpg                          # Only if supplied and verified
-  results/
-    milk_five_images/                  # Automatically created by driver
+a10_enhanced.png
+a12_enhanced.png
+a14_enhanced.png
+a16_enhanced.png
+a18_enhanced.png
 ```
 
-## 3. How to run the five Milk images in MATLAB
+This naming convention helps identify the output corresponding to each input image.
 
-**Step 1. Download the code.** Open the GitHub repository and select **Code > Download ZIP**, then extract the archive. Alternatively, clone the repository using Git.
+---
 
-**Step 2. Open MATLAB.** Set the MATLAB **Current Folder** to the extracted repository root.
+## 7. Parameter Configuration
 
-**Step 3. Check the inputs.** Confirm that `a10.jpg`, `a12.jpg`, `a14.jpg`, `a16.jpg`, and `a18.jpg` are all inside `TURBID_Dataset/Milk/`. Keep the directory and filenames unchanged.
+The proposed method contains parameters controlling DCP dehazing, Mean Curvature Filtering, and Guided Filtering.
 
-**Step 4. Check dependencies.** Confirm that `dehaze_fast`, `mean_curvature_filter`, and `imguidedfilter` can be found. In the MATLAB Command Window, you can use:
+The default parameter settings used in the supplied implementation are described below.
+
+### 7.1 Fast Dark Channel Prior Parameters
+
+The following statement is used in the main MATLAB script:
 
 ```matlab
-which dehaze_fast -all
-which mean_curvature_filter -all
-which imguidedfilter -all
+dehazed_img = dehaze_fast(hazy_img, 0.95, 15);
 ```
 
-If multiple `dehaze_fast` implementations exist, select the version used in the published experiments; changing the path can change the actual method run.
+| Parameter | Value | Description |
+|---|---:|---|
+| Omega | 0.95 | Controls the haze-removal strength in the Fast DCP implementation. |
+| Window size | 15 | Defines the local window size used by the DCP implementation. |
 
-**Step 5. Execute all five inputs.** Place `run_milk_five_images.m` (provided separately with this README) in the repository root, then execute:
+To modify these parameters, change the second and third arguments of `dehaze_fast()`.
+
+### 7.2 Mean Curvature Filtering Parameters
+
+The Mean Curvature Filtering stage is controlled by the following parameters:
 
 ```matlab
-run_milk_five_images
+iters = 3;
+dt = 0.03;
+
+enhanced_baselayer = mean_curvature_filter( ...
+    base_layer, iters, dt);
 ```
 
-The driver loops over `a10`, `a12`, `a14`, `a16`, and `a18` **in that order**. It applies the same pipeline and fixed parameter settings to each image. There is no need to edit the input filename and rerun the main script individually.
+| Parameter | Default value | Description |
+|---|---:|---|
+| `iters` | 3 | Number of iterations of mean curvature evolution. |
+| `dt` | 0.03 | Time-step size controlling the evolution at each iteration. |
+| `epsv` | 1e-6 | Small numerical stabilization constant used in the curvature calculation. |
 
-**Step 6. Inspect outputs.** The driver saves the following for each input under `results/milk_five_images/`:
+**Changing the number of iterations:**
 
-- `a10_enhanced.png`, `a12_enhanced.png`, `a14_enhanced.png`, `a16_enhanced.png`, `a18_enhanced.png` for visual inspection.
-- One `*_BaseLayer_MCF.png` file per input.
-- One `*_raw.mat` file per input preserving unquantized `f_final` values for subsequent metric calculations.
-
-The five-image driver is **new supporting code based on the supplied single-image workflow**, not a statement that this batch driver existed in the original GitHub release or was used to generate any previously reported table.
-
-**Step 7. Calculate metrics with verified references.** By default, the driver sets `calculateMetrics = false`, since the five input/reference mappings have not been independently established. Once verified, set it to `true` and set `referencePath` appropriately. As written, that enables the **same** `Milk/ref.jpg` reference for all five files; use a per-image reference manifest and modify its lookup if references differ. Only then rerun and inspect each `*_metrics.mat` output. The metric function is invoked as:
+To increase the number of filtering iterations, modify:
 
 ```matlab
-metricsr = main_calculate_metrics(ref, f_final);
+iters = 3;
 ```
 
-The exact metric names, output ordering, definitions, toolbox/helper dependencies, handling of color, and any clipping or numeric scaling must be documented from the **actual implementation** of `main_calculate_metrics.m`. For reported tables, provide per-image values and ensure the aggregation rule matches the manuscript.
+For example:
 
-## 4. Processing steps and selected parameters
+```matlab
+iters = 5;
+```
 
-The following settings are taken directly from the supplied MATLAB demonstration and are applied unchanged across the five images in the provided batch driver:
+This applies five iterations of mean curvature filtering instead of three.
 
-| Stage | Process or parameter | Value |
-| --- | --- | --- |
-| Input | Loading and numeric conversion | `im2double(imread(...))` |
-| DCP dehazing | `dehaze_fast` parameter 1 | `0.95` |
-| DCP dehazing | `dehaze_fast` parameter 2 | `15` |
-| Base layer | Definition | DCP-dehazed image |
-| Detail layer | Definition | Input minus DCP-dehazed image |
-| MCF | Iterations | `3` |
-| MCF | Time step (`dt`) | `0.03` |
-| MCF | Stabilization (`epsv`) | `1e-6` |
-| Fusion | Combination | Enhanced base + residual detail |
-| Guided filter | Neighborhood size | `[6 6]` |
-| Guided filter | Degree of smoothing | `0.02^2` (`0.0004`) |
+**Changing the time step:**
 
-Execution order: **input image → DCP → base/detail decomposition → MCF of base → addition of enhanced base and detail → self-guided filtering → enhanced output**.
+To modify the time-step size, change:
 
-The provided MCF implementation estimates derivatives using `circshift`, which wraps at image boundaries. The driver saves PNG copies with value clipping to `[0,1]` for inspection, but also saves the raw `f_final` arrays separately. The original demo's metric call uses `f_final` before PNG quantization. State explicitly which representation is measured in any manuscript table.
+```matlab
+dt = 0.03;
+```
 
-## 5. Reproducing the benchmark comparisons
+For example:
 
-The Milk-subset driver reproduces the **proposed technique on the five named images**. It does not automatically run third-party baseline methods or reconstruct comparative manuscript tables. To reproduce every reported benchmark, the release must include:
+```matlab
+dt = 0.02;
+```
 
-1. All exact images used in the benchmark, including any non-Milk subsets, with a verified input/reference manifest.
-2. A list of every compared algorithm and its source code or accessible implementation/model checkpoint, version, and license.
-3. The actual parameter settings and preprocessing for **each method**, not only those of the proposed method.
-4. A benchmark execution script and a configuration file linking each method to the corresponding images and table.
-5. Saved enhanced results and per-image metrics for all methods, followed by summary values calculated using the same aggregation rules as the paper.
+A smaller time step produces a smaller evolution update per iteration, whereas a larger time step produces a larger update.
 
-**Status:** Comparison-method names, their verified parameters, original result tables, and baseline outputs were not provided with the present request. They must be added from actual experiment records and cannot be reconstructed reliably from the five-image demo.
+Both parameters can be modified independently. However, the default configuration (`iters = 3` and `dt = 0.03`) must be retained when reproducing the reported results.
 
-## 6. Reproducing ablation studies
+### 7.3 Guided Filtering Parameters
 
-Provide the exact ablation variants used in the manuscript alongside a driver that executes all variants with identical input images and consistent metric settings. For any ablation actually performed, document which stage was disabled or modified, the parameter values for remaining stages, and the matching output, metric table, and figure number.
+The guided filtering stage uses:
 
-An ablation configuration file should contain at least: `experiment_id`, `variant`, `images`, `DCP parameters`, `MCF status/iterations/dt`, `detail-fusion status`, `guided-filter status/parameters`, `output_directory`, and `manuscript_table`.
+```matlab
+r = 6;
+eps = 0.02^2;
 
-**Status:** The supplied code shows only the *complete pipeline*. It does not specify the actual manuscript ablation variants or their experimental outputs. Do not label hypothetical configurations as completed ablations.
+f_final = imguidedfilter(f, f, ...
+    'NeighborhoodSize', [r r], ...
+    'DegreeOfSmoothing', eps);
+```
 
-## 7. Reproducing statistical analysis
+| Parameter | Default value | Description |
+|---|---:|---|
+| `r` | 6 | Controls the guided filter neighborhood size. |
+| `eps` | 0.0004 | Degree of smoothing used for edge-preserving refinement. |
 
-For each statistical comparison reported in the manuscript or reviewer response, provide a statistical script plus the exact paired per-image metric records it analyzes. The documentation must identify:
+These parameters can be modified to investigate their influence on the final enhanced image.
 
-- Exact test(s) performed, including hypotheses, significance level, and any multiple-testing correction.
-- The measurement being tested and which images and methods supply the observations.
-- How missing measurements or ties were handled, where relevant.
-- Recomputed test statistics, p-values, and any post-hoc results actually reported.
-- The corresponding manuscript table/figure and the script used to create the reported values.
+---
 
-**Status:** No statistical analysis script, statistical input data, or verified test configuration was supplied here. The batch driver does not perform statistical testing. Do not claim the statistical results are reproducible until the underlying data and scripts are deposited.
+## 8. Quantitative Performance Evaluation
 
-## 8. Linking manuscript tables to versioned outputs
+The file `main_calculate_metrics.m` is used for quantitative evaluation of the enhanced underwater images.
 
-To make the published results auditable, publish a versioned release with folders such as:
+The evaluation requires two inputs:
+
+1. Reference image.
+2. Final enhanced image.
+
+The metric calculation must use the corresponding reference and enhanced image pair for each experiment.
+
+For example:
+
+| Experiment | Reference | Enhanced image |
+|---|---|---|
+| Dataset 1 | Reference for a10 | a10_enhanced.png |
+| Dataset 2 | Reference for a12 | a12_enhanced.png |
+| Dataset 3 | Reference for a14 | a14_enhanced.png |
+| Dataset 4 | Reference for a16 | a16_enhanced.png |
+| Dataset 5 | Reference for a18 | a18_enhanced.png |
+
+The metric-calculation script should retain the exact metric definitions and implementation used to generate the manuscript's experimental tables.
+
+The calculated values should be exported and stored with the corresponding image identifiers to maintain reproducibility and traceability.
+
+---
+
+## 10. Experimental Configuration and Ablation Studies
+
+For reproducibility, each experimental configuration should be documented separately.
+
+### 10.1 Main Experimental Configuration
+
+The default configuration used for the proposed method is:
+
+| Component | Parameter | Value |
+|---|---|---:|
+| Fast DCP | Omega | 0.95 |
+| Fast DCP | Window size | 15 |
+| MCF | Iterations | 3 |
+| MCF | Time step | 0.03 |
+| Guided Filter | Neighborhood size | [6 6] |
+| Guided Filter | Degree of smoothing | 0.02² |
+
+### 10.2 Ablation Study
+
+The ablation experiments should be documented by specifying which component is removed or modified in each variant.
+
+The following experimental variants can be used to organize the ablation evaluation, provided they correspond to the actual experiments performed:
+
+| Variant | Experimental configuration |
+|---|---|
+| Full proposed method | Complete pipeline with DCP, base-detail decomposition, MCF, fusion, and guided filtering. |
+| Without MCF | Base layer is used without mean curvature filtering. |
+| Without detail component | Only the enhanced base layer is retained. |
+| Without guided filtering | Guided filtering is omitted after image fusion. |
+
+The same input images, reference images, and evaluation metrics should be used for all ablation variants.
+
+The ablation results should be stored separately from the main experimental results.
+
+---
+
+## 11. Statistical Analysis and Benchmark Comparisons
+
+For complete reproducibility of the manuscript's benchmark comparisons, the statistical evaluation should be maintained separately from the main dehazing implementation.
+
+The repository should include the actual MATLAB scripts used for:
+
+- Benchmark comparison across the evaluated methods.
+- Dataset-wise metric aggregation.
+- Friedman statistical testing.
+- Post-hoc analysis, if performed.
+- Confidence interval and standard deviation calculations.
+- Generation of comparative tables and statistical plots.
+
+The statistical analysis must use the same experimental observations and dataset-wise results reported in the manuscript and supplementary material.
+
+The benchmark and statistical analysis scripts should be provided as separate MATLAB files, with their input data, parameter settings, and output descriptions documented.
+
+---
+
+## 12. Experimental Output Organization
+
+To maintain a clear relationship between the implementation and the reported experimental results, the following directory structure is recommended:
 
 ```text
-experiments/
-  dataset_manifest.csv
-  benchmark_parameters.csv
-  ablation_parameters.csv
-  run_benchmark.m
-  run_ablation.m
-  run_statistics.m
-results/
-  release_v1/
-    milk_five_images/
-    benchmark_outputs/
-    ablation_outputs/
-    per_image_metrics.csv
-    statistical_results.csv
-    manuscript_table_mapping.csv
-    run_environment.txt
+Experimental_Results/
+│
+├── Main_Results/
+│   ├── a10_enhanced.png
+│   ├── a12_enhanced.png
+│   ├── a14_enhanced.png
+│   ├── a16_enhanced.png
+│   └── a18_enhanced.png
+│
+├── Ablation_Results/
+│   ├── Full_Method/
+│   ├── Without_MCF/
+│   ├── Without_Detail/
+│   └── Without_Guided_Filter/
+│
+├── Metric_Results/
+│   └── Quantitative_Metrics.xlsx
+│
+└── Statistical_Analysis/
+    ├── Friedman_Test/
+    ├── Confidence_Intervals/
+    └── Comparative_Analysis/
 ```
 
-Each row in `manuscript_table_mapping.csv` should identify **manuscript table/figure → experiment → dataset/sample IDs → algorithm/configuration → source commit → output and metrics file(s)**. Identify the exact Git commit or release tag used to produce the outputs; record dependencies, program versions, and processing-time measurement conditions if runtimes are published. For files distributed outside GitHub, provide stable links plus checksums and access rights.
+The output directories should contain the actual generated experimental files. The filenames should be consistent with the image identifiers and experimental configurations.
 
-The directory layout above is a **recommended reporting structure**, not a declaration that those materials are presently in the repository.
+---
 
+## 13. Reproducibility Guidelines
 
-Authors should also supply the verified manuscript citation, original dataset source and license, acknowledgments for third-party code, and the permanent release/tag used in the published analysis.
+To reproduce the main experimental results:
+
+1. Download the complete repository.
+2. Install MATLAB and the required Image Processing Toolbox.
+3. Add the Fast DCP supporting directory to the MATLAB path.
+4. Open `Dehaze_with_fixed.m`.
+5. Select the required input image (`a10.jpg`, `a12.jpg`, `a14.jpg`, `a16.jpg`, or `a18.jpg`).
+6. Retain the default parameter configuration for reproducing the reported results.
+7. Execute the main MATLAB script.
+8. Save the enhanced output using the corresponding image identifier.
+9. Execute `main_calculate_metrics.m` using the matching reference and enhanced image.
+10. Repeat the procedure for all five input images.
+
+For ablation studies and statistical comparisons, execute the corresponding experimental scripts and use the documented configurations and saved metric results.
+
+**Reproducibility note:** The default parameter settings listed in this README correspond to the supplied main MATLAB implementation. Additional benchmark, ablation, and statistical results should be included in the repository as executable scripts and supporting data before claiming that those experiments can be independently reproduced.
+
+---
+
+## 14. Code Availability
+
+The MATLAB implementation and supporting experimental resources are publicly available at:
+
+GitHub Repository:
+
+https://github.com/vijaymadaan786/UnderwaterimageProposed_Technique
+
+The repository is intended to facilitate independent verification and reproduction of the proposed underwater image dehazing and enhancement method.
